@@ -147,7 +147,11 @@ export function AdminLearningResourcesPage() {
               key={tab.label}
               size="sm"
               variant={activeFilter === tab.val ? 'primary' : 'outline'}
-              onClick={() => setActiveFilter(tab.val)}
+              onClick={() => {
+                if (tab.val === activeFilter) return;
+                setLoading(true);
+                setActiveFilter(tab.val);
+              }}
             >
               {tab.label}
             </Button>

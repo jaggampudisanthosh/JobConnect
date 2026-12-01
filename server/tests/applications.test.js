@@ -201,6 +201,10 @@ const buildPhase7Server = () => {
     withTransaction: noTx,
   });
 
+  const mockCloudinaryService = {
+    isConfigured: () => true,
+  };
+
   const recruiterApplicationService = createRecruiterApplicationService({
     ApplicationModel,
     ApplicationReviewModel,
@@ -208,6 +212,7 @@ const buildPhase7Server = () => {
     MembershipModel,
     UserModel,
     auditService,
+    cloudinaryService: mockCloudinaryService,
   });
 
   const {
@@ -1115,9 +1120,17 @@ describe('Phase 7 Application Management & Recruitment Pipeline Suite (In-Memory
     );
     assert.equal(resumeRes.status, 200);
     assert.equal(resumeRes.data.resume.authorizationStatus, 'authorized');
+    assert.equal(resumeRes.data.resume.storageProvider, 'cloudinary_private');
     assert.equal(resumeRes.data.resume.fileName, 'alice_resume_v1.pdf');
     assert.equal(resumeRes.data.resume.cloudinaryPublicId, undefined);
-    assert.ok(resumeRes.data.resume.deliveryNotice.includes('Cloudinary'));
+    assert.equal(
+      resumeRes.data.resume.downloadPath,
+      `/api/companies/${companyAId}/applications/${primaryAppId}/resume/file`,
+    );
+    assert.equal(
+      resumeRes.data.resume.deliveryNotice,
+      'Authorized private resume delivery is active.',
+    );
 
     // Unassigned HM cannot access resume
     const unauthResume = await reqJson(

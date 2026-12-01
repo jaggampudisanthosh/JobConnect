@@ -151,10 +151,18 @@ export function AdminOverviewPage() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <CardHeader className="flex items-center justify-between">
-            <CardTitle>Recent Admin Activity Logs</CardTitle>
+          <CardHeader className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <CardTitle>
+                Recent Admin Activity Logs (
+                {overview?.governance?.totalAdminLogsCount ?? recentAdmin.length})
+              </CardTitle>
+              <p className="mt-0.5 text-xs text-dark/60">
+                All Platform Audit Logs: {overview?.governance?.totalAuditLogsCount ?? 0}
+              </p>
+            </div>
             <Button to="/admin/audit-logs" variant="ghost" size="sm">
-              Full Logs ({overview?.governance?.totalAuditLogsCount ?? 0})
+              All Platform Audit Logs ({overview?.governance?.totalAuditLogsCount ?? 0})
             </Button>
           </CardHeader>
           <CardContent className="space-y-2.5">

@@ -162,6 +162,7 @@ export function NotificationsPage({ badge = 'Live Feed', settingsPath = '' }) {
       {notifications.length === 0 ? (
         <EmptyState
           icon={Bell}
+          statusBadge={null}
           title={unreadOnly ? 'No unread notifications' : 'No notifications yet'}
           description="Real notifications will appear here in real time as applications, interviews, approvals, and saved search alerts occur."
           actions={

@@ -581,6 +581,8 @@ describe('Phase 11 — Admin Analytics, Audit Logs, Security Telemetry & Governa
       // Never expose private interview feedback notes in analytics
       assert.equal(JSON.stringify(data).includes('CONFIDENTIAL_INTERVIEW_NOTE_NEVER_EXPOSE'), false);
       assert.equal(JSON.stringify(data).includes('priya@candidate.test'), false);
+      assert.equal(data.governance.totalAdminLogsCount, 0);
+      assert.equal(data.governance.totalAuditLogsCount, 1);
 
       // Empty historical date range shows unavailable comparison rather than fabricated percentages
       const oldRange = await request(
@@ -654,6 +656,16 @@ describe('Phase 11 — Admin Analytics, Audit Logs, Security Telemetry & Governa
       });
       assert.equal(secEvents.status, 200);
       assert.equal(secEvents.json.events.length, 1);
+
+      const refreshedOv = await request('/api/admin/analytics/overview?days=30', { jar: adminJar });
+      assert.equal(refreshedOv.status, 200);
+      assert.equal(refreshedOv.json.overview.governance.totalAdminLogsCount, 2);
+      assert.equal(
+        refreshedOv.json.overview.governance.totalAuditLogsCount >
+          refreshedOv.json.overview.governance.totalAdminLogsCount,
+        true,
+      );
+      assert.equal(refreshedOv.json.overview.governance.recentAdminActions.length, 2);
     });
   });
 

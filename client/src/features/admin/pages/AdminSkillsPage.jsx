@@ -23,6 +23,7 @@ export function AdminSkillsPage() {
   const [requests, setRequests] = useState([]);
   const [reqFilter, setReqFilter] = useState('pending');
   const [loading, setLoading] = useState(true);
+  const [requestsLoading, setRequestsLoading] = useState(false);
   const [notice, setNotice] = useState(null);
 
   const [newSkill, setNewSkill] = useState({ name: '', category: 'general', aliases: '' });
@@ -63,7 +64,10 @@ export function AdminSkillsPage() {
         }
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (active) {
+          setLoading(false);
+          setRequestsLoading(false);
+        }
       });
     return () => {
       active = false;
@@ -190,7 +194,12 @@ export function AdminSkillsPage() {
                 id="skill-req-filter"
                 aria-label="Filter custom skill requests"
                 value={reqFilter}
-                onChange={(e) => setReqFilter(e.target.value)}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  if (next === reqFilter) return;
+                  setRequestsLoading(true);
+                  setReqFilter(next);
+                }}
               >
                 <option value="pending">Pending</option>
                 <option value="approved">Approved</option>
@@ -200,7 +209,9 @@ export function AdminSkillsPage() {
               </Select>
             </CardHeader>
             <CardContent className="space-y-3">
-              {requests.length === 0 ? (
+              {requestsLoading ? (
+                <LoadingSkeleton rows={3} />
+              ) : requests.length === 0 ? (
                 <EmptyState
                   icon={Sparkles}
                   title="No custom skill requests in this view"
@@ -277,24 +288,35 @@ export function AdminSkillsPage() {
             <CardHeader>
               <CardTitle>Standard Skill Catalog ({skills.length})</CardTitle>
             </CardHeader>
-            <CardContent className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-              {skills.map((sk) => (
-                <div
-                  key={sk.id}
-                  className="flex items-center justify-between rounded-xl border border-dark/10 p-3 text-xs"
-                >
-                  <div>
-                    <p className="font-semibold text-dark">{sk.name}</p>
-                    <p className="text-dark/60">
-                      {sk.category}
-                      {sk.aliases?.length ? ` • Aliases: ${sk.aliases.join(', ')}` : ''}
-                    </p>
-                  </div>
-                  <Button size="sm" variant="outline" onClick={() => handleToggleSkill(sk)}>
-                    {sk.isActive ? 'Disable' : 'Activate'}
-                  </Button>
+            <CardContent>
+              {skills.length === 0 ? (
+                <EmptyState
+                  icon={Sparkles}
+                  title="No standard skills in catalog yet"
+                  description="Add canonical skills above so candidates and recruiters can tag normalized skills."
+                  className="py-6"
+                />
+              ) : (
+                <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                  {skills.map((sk) => (
+                    <div
+                      key={sk.id}
+                      className="flex items-center justify-between rounded-xl border border-dark/10 p-3 text-xs"
+                    >
+                      <div>
+                        <p className="font-semibold text-dark">{sk.name}</p>
+                        <p className="text-dark/60">
+                          {sk.category}
+                          {sk.aliases?.length ? ` • Aliases: ${sk.aliases.join(', ')}` : ''}
+                        </p>
+                      </div>
+                      <Button size="sm" variant="outline" onClick={() => handleToggleSkill(sk)}>
+                        {sk.isActive ? 'Disable' : 'Activate'}
+                      </Button>
+                    </div>
+                  ))}
                 </div>
-              ))}
+              )}
             </CardContent>
           </Card>
         </div>

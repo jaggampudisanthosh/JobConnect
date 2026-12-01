@@ -520,9 +520,14 @@ export const createAdminAnalyticsService = ({
       getGovernanceActivity({ limit: 8 }),
     ]);
 
-    const auditLogsCount = canAggregate(AuditLogModel, AuditLog)
-      ? await AuditLogModel.countDocuments({})
-      : (await AuditLogModel.find({}).lean()).length;
+    const [auditLogsCount, adminLogsCount] = await Promise.all([
+      canAggregate(AuditLogModel, AuditLog)
+        ? AuditLogModel.countDocuments({})
+        : AuditLogModel.find({}).lean().then((docs) => docs.length),
+      canAggregate(AdminLogModel, AdminLog)
+        ? AdminLogModel.countDocuments({})
+        : AdminLogModel.find({}).lean().then((docs) => docs.length),
+    ]);
 
     const payload = {
       dateRange: users.dateRange,
@@ -565,6 +570,7 @@ export const createAdminAnalyticsService = ({
       },
       governance: {
         ...governance,
+        totalAdminLogsCount: adminLogsCount,
         totalAuditLogsCount: auditLogsCount,
       },
     };

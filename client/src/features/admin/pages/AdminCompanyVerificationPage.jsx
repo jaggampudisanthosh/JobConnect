@@ -27,7 +27,7 @@ const FILTER_TABS = [
 ];
 
 export function AdminCompanyVerificationPage() {
-  const [statusFilter, setStatusFilter] = useState('under_review');
+  const [statusFilter, setStatusFilter] = useState('');
   const [companies, setCompanies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState(null);
@@ -158,7 +158,11 @@ export function AdminCompanyVerificationPage() {
               key={tab.label}
               size="sm"
               variant={statusFilter === tab.value ? 'primary' : 'outline'}
-              onClick={() => setStatusFilter(tab.value)}
+              onClick={() => {
+                if (tab.value === statusFilter) return;
+                setLoading(true);
+                setStatusFilter(tab.value);
+              }}
             >
               {tab.label}
             </Button>

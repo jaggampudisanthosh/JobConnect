@@ -5,7 +5,7 @@ export function EmptyState({
   icon: Icon = Inbox,
   title,
   description,
-  statusBadge = 'Awaiting Backend Integration',
+  statusBadge = '',
   actions,
   className = '',
 }) {
